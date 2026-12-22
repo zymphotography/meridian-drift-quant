@@ -42,6 +42,9 @@ def http_json(url, payload=None, auth=False):
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(url, data=data)
     req.add_header("Content-Type", "application/json")
+    # The venue sits behind Cloudflare, which rejects the default
+    # python-urllib user agent with a 403.
+    req.add_header("User-Agent", "meridian-drift/1.0")
     if auth:
         req.add_header("Authorization", "Bearer " + KEY)
     with urllib.request.urlopen(req, timeout=30) as resp:
